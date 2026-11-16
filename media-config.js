@@ -1,6 +1,6 @@
 // 區塊四：卡片文字、圖片、icon、影片網址。videoType: video / iframe。
 window.FP_MEDIA_CONFIG = {
-  "showVideoButton": true,
+  "showVideoButton": false,
   "section4": [
     {
       "id": "wall-paint-and-floor-grout",
