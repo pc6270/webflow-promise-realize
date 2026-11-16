@@ -2177,7 +2177,23 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
  }
  mirrored5.append(seams5);
  const p2=document.querySelector('.s2p2-mb-layer'),seams2=overlay(p2);
- const p34=document.querySelector('.s2p34-mb-canvas'),seams34=overlay(p34);
+ const p34=document.querySelector('.s2p34-mb-canvas');
+ const figure=p2.querySelector('.s2p2-mb-figure');
+ const shadow=p2.querySelector('.s2p2-mb-shadow');
+ function alignInspectionShadow(){
+  if(innerWidth>=768||!figure.getClientRects().length)return;
+  const bodyMatrix=figure.querySelector('svg').getScreenCTM();
+  const shadowMatrix=shadow.querySelector('svg').getScreenCTM();
+  const layerMatrix=seams2.getScreenCTM();
+  if(!bodyMatrix||!shadowMatrix||!layerMatrix)return;
+  const inverse=layerMatrix.inverse();
+  const foot=new DOMPoint(41.4353,63.0243).matrixTransform(bodyMatrix).matrixTransform(inverse);
+  const contact=new DOMPoint(49.1908,9.8).matrixTransform(shadowMatrix).matrixTransform(inverse);
+  shadow.style.marginLeft=((parseFloat(shadow.style.marginLeft)||0)+foot.x-contact.x)+'px';
+  shadow.style.marginTop=((parseFloat(shadow.style.marginTop)||0)+foot.y-contact.y)+'px';
+ }
+ figure.addEventListener('transitionend',alignInspectionShadow);
+ shadow.addEventListener('transitionend',alignInspectionShadow);
  const lineBox=document.querySelector('.wf-sec6-m-line-container');
  const track=make('svg',{class:'mobile-s6-track',viewBox:'0 0 402 10',width:402,height:10,'aria-hidden':'true'});
  track.innerHTML='<defs><filter id="mobileTrackPencil" filterUnits="userSpaceOnUse" x="-30" y="-20" width="500" height="50"><feTurbulence type="fractalNoise" baseFrequency="1.11" numOctaves="3" seed="5976" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="0.7" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
@@ -2296,7 +2312,9 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
   const connection=arcExit.matrixTransform(nextPath.getScreenCTM().inverse());
   const deltaY=connection.y-56.16;
   nextPath.setAttribute('d',`M ${connection.x} ${connection.y} H 134.60 C 69.93 ${56.21+deltaY} 21.16 104.98 21.16 165.16 V 547.50 C 21.16 590.85 55.32 625.05 97.46 625.05 H 134.85 C 176.99 625.26 211.16 659.46 211.16 701.66`);
-  join(seams34,[[s2Paths[s2Paths.length-1],nextPath]]);
+  // nextPath already starts at the visible arc exit. A second connector
+  // from the hidden reference arc would draw a short spur here.
+  alignInspectionShadow();
   // Keep the right stroke inside its containing canvas, with one uniform
   // width. Perpendicular-scale estimation amplified WebKit matrix differences.
   const seventhSvg=document.querySelector('.wf-sec7-m-vector-svg');
