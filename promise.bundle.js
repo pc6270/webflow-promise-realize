@@ -2900,27 +2900,76 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
  const root=document.getElementById('fp-master-root');let pending=false;
  const properties=['transition-duration','transition-delay','animation-duration','animation-delay'];
  const seconds=value=>value.trim().endsWith('ms')?parseFloat(value)/1000:parseFloat(value)||0;
- const touched=new Map(),dirty=new Set([root]);
+ const touched=new Map(),dirty=new Set();
+ const regions=[...root.querySelectorAll('#s1-root-container,#s2p1-root-container,#s2p2-root-container,#s2p34-root-container,#s4-root-container,#s5-global-container,#wf-sec6-root,#wf-sec7-root,#wf-sec8-root')];
+ const hero=root.querySelector('#s1-root-container');
+ const near=new Set();
+ const mobile=matchMedia('(max-width: 767.98px)');
+ function restore(element,original){
+  properties.forEach((key,i)=>{
+   const [value,priority]=original[i];
+   if(value)element.style.setProperty(key,value,priority);
+   else element.style.removeProperty(key);
+  });
+ }
  function update(){pending=false;
-  const elements=new Set();for(const region of dirty)for(const element of region.querySelectorAll('*'))elements.add(element);dirty.clear();for(const element of elements){
+  if(mobile.matches){dirty.clear();return;}
+  const region=dirty.values().next().value;
+  if(!region)return;
+  dirty.delete(region);
+  for(const element of region.querySelectorAll('*')){
    if(element.namespaceURI==='http://www.w3.org/2000/svg'||element.classList.contains('s6-seat-holder'))continue;
    if(!touched.has(element))touched.set(element,properties.map(key=>[element.style.getPropertyValue(key),element.style.getPropertyPriority(key)]));
-   const original=touched.get(element);properties.forEach((key,i)=>{const [value,priority]=original[i];if(value)element.style.setProperty(key,value,priority);else element.style.removeProperty(key);});
+   restore(element,touched.get(element));
    const style=getComputedStyle(element);
    for(const [key,field,factor,cap]of [['transition-duration','transitionDuration',.5,.28],['transition-delay','transitionDelay',0,0],['animation-duration','animationDuration',.5,.28],['animation-delay','animationDelay',0,0]]){
     const values=style[field].split(',').map(seconds);if(!values.some(v=>v>0))continue;
     element.style.setProperty(key,values.map(v=>Math.min(innerWidth<768?cap*.8:cap,v*factor)+'s').join(','),'important');
    }
   }
+  soon();
  }
- function soon(){if(!pending){pending=true;requestAnimationFrame(update);}}
- const observer=new MutationObserver(records=>{records.forEach(record=>dirty.add(record.target));soon();});
- for(const id of ['s1-root-container','s2p1-root-container','s2p2-root-container','s2p34-root-container','s4-root-container','s5-global-container','wf-sec6-root','wf-sec7-root','wf-sec8-root'])observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
- addEventListener('fp:webflow-ready',()=>{dirty.add(root);soon();});addEventListener('resize',()=>{dirty.add(root);soon();});soon();
+ function soon(){
+  if(!pending&&dirty.size&&!mobile.matches){
+   pending=true;
+   requestAnimationFrame(update);
+  }
+ }
+ function queue(region){
+  if(region&&!mobile.matches){dirty.add(region);soon();}
+ }
+ const observer=new MutationObserver(records=>{
+  for(const {target} of records){
+   if(target===hero||near.has(target))queue(target);
+  }
+ });
+ regions.forEach(region=>observer.observe(region,{attributes:true,attributeFilter:['class']}));
+ if('IntersectionObserver' in window){
+  const proximity=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+    if(isIntersecting){near.add(target);queue(target);}
+    else{near.delete(target);if(target!==hero)dirty.delete(target);}
+   }
+  },{rootMargin:'500px 0px'});
+  regions.filter(region=>region!==hero).forEach(region=>proximity.observe(region));
+ }else{
+  regions.filter(region=>region!==hero).forEach(region=>near.add(region));
+ }
+ function refresh(){
+  if(mobile.matches){
+   dirty.clear();
+   for(const [element,original] of touched)restore(element,original);
+   touched.clear();
+   return;
+  }
+  queue(hero);
+  near.forEach(queue);
+ }
+ addEventListener('fp:webflow-ready',refresh);
+ addEventListener('resize',refresh);
+ queue(hero);
 })();
-
 ;
-
 ;/* label-pairs.js */
 (() => {
  const tabletStyles=new Map();
