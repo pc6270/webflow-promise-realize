@@ -1,7 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap');
 /* global.css */
 /* ==========================================================================
    Project: Webflow Global Styles (Synced with Figma)
@@ -58,7 +54,7 @@
     --gradient-gray-clear: linear-gradient(180deg, rgba(227, 227, 229, 0.6) 0%, rgba(196, 189, 179, 0.6) 100%);
 
     /* --- Font Families --- */
-    --font-display-cn: 'SweiSpringCJKtc', 'Swei Spring CJK TC', 'Noto Serif TC', serif;
+    --font-display-cn: 'SweiSpringCJKtc', 'Noto Serif TC', serif;
     --font-display-en: 'big-caslon-fb', 'Big Caslon CC', 'Big Caslon', 'Cormorant Garamond', serif;
     --font-serif-tc: 'Noto Serif TC', 'Songti TC', serif;
     --font-sans-tc: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
@@ -5536,7 +5532,7 @@
     position: absolute;
     left: 491px;
     top: 149px;
-    font-family: "Swei Spring CJK TC", "Noto Serif TC", serif;
+    font-family: "SweiSpringCJKtc", "Noto Serif TC", serif;
     font-size: 32px;
     font-weight: 600;
     line-height: 1.8;
@@ -5723,7 +5719,7 @@
     position: absolute;
     left: 14px;
     top: 266px;
-    font-family: "Swei Spring CJK TC", "Noto Serif TC", serif;
+    font-family: "SweiSpringCJKtc", "Noto Serif TC", serif;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.8;
@@ -6022,7 +6018,7 @@
 
   /* 左側文字區塊 (Desktop) - 支援獨立微調 CSS 變數 */
   .wf-sec8-subtitle { position: absolute; left: calc(68px + var(--s8-sub-x, 0px)); top: calc(284px + var(--s8-sub-y, 0px)); font-family: "Noto Sans TC", sans-serif; font-size: 12px; font-weight: 500; line-height: 1.5; color: #987a6b; letter-spacing: 1.2px; width: 276px; z-index: 10; }
-  .wf-sec8-category-title { position: absolute; left: calc(68px + var(--s8-cat-x, 0px)); top: calc(302px + var(--s8-cat-y, 0px)); font-family: "Swei Spring CJK TC", "Noto Serif TC", serif; font-size: 32px; font-weight: 600; line-height: 1.8; color: #987a6b; letter-spacing: 1.92px; white-space: nowrap; z-index: 10; }
+  .wf-sec8-category-title { position: absolute; left: calc(68px + var(--s8-cat-x, 0px)); top: calc(302px + var(--s8-cat-y, 0px)); font-family: "SweiSpringCJKtc", "Noto Serif TC", serif; font-size: 32px; font-weight: 600; line-height: 1.8; color: #987a6b; letter-spacing: 1.92px; white-space: nowrap; z-index: 10; }
   .wf-sec8-vert-line { position: absolute; left: calc(68px + var(--s8-line-x, 0px)); top: calc(382px + var(--s8-line-y, 0px)); width: 3px; height: 155px; background-color: #987a6b; z-index: 10; transform-origin: top center; }
   .wf-sec8-main-title { position: absolute; left: calc(96px + var(--s8-title-x, 0px)); top: calc(388px + var(--s8-title-y, 0px)); font-family: "Noto Serif TC", serif; font-size: 40px; font-weight: 500; line-height: 1.8; color: #232323; letter-spacing: 4px; white-space: nowrap; z-index: 10; }
   .wf-sec8-description { position: absolute; left: calc(68px + var(--s8-desc-x, 0px)); top: calc(593px + var(--s8-desc-y, 0px)); width: calc(486px + var(--s8-desc-w, 0px)); font-family: "Noto Serif TC", serif; font-size: 16px; font-weight: 500; line-height: 1.6; color: #000000; letter-spacing: 0.48px; text-align: justify; z-index: 10; }
@@ -6091,7 +6087,7 @@
 
   /* 手機版文字區塊 - 支援獨立微調 CSS 變數 */
   .wf-sec8-mob-subtitle { position: absolute; left: calc(34px + var(--s8-mb-sub-x, 0px)); top: calc(203px + var(--s8-mb-sub-y, 0px)); font-family: "Noto Sans TC", sans-serif; font-size: 12px; font-weight: 500; color: #987a6b; letter-spacing: 0.48px; width: 276px; z-index: 10; }
-  .wf-sec8-mob-category-title { position: absolute; left: calc(34px + var(--s8-mb-cat-x, 0px)); top: calc(221px + var(--s8-mb-cat-y, 0px)); font-family: "Swei Spring CJK TC", "Noto Serif TC", serif; font-size: 16px; font-weight: 600; color: #987a6b; letter-spacing: 0.96px; white-space: nowrap; z-index: 10; }
+  .wf-sec8-mob-category-title { position: absolute; left: calc(34px + var(--s8-mb-cat-x, 0px)); top: calc(221px + var(--s8-mb-cat-y, 0px)); font-family: "SweiSpringCJKtc", "Noto Serif TC", serif; font-size: 16px; font-weight: 600; color: #987a6b; letter-spacing: 0.96px; white-space: nowrap; z-index: 10; }
   .wf-sec8-mob-vert-line { position: absolute; left: calc(34px + var(--s8-mb-line-x, 0px)); top: calc(256px + var(--s8-mb-line-y, 0px)); width: 1px; height: 61px; background-color: #987a6b; z-index: 10; transform-origin: top center; }
   .wf-sec8-mob-main-title { position: absolute; left: calc(46px + var(--s8-mb-title-x, 0px)); top: calc(258px + var(--s8-mb-title-y, 0px)); font-family: "Noto Serif TC", serif; font-size: 16px; font-weight: 600; line-height: 1.8; color: #232323; letter-spacing: 1.6px; white-space: nowrap; z-index: 10; }
   .wf-sec8-mob-description { position: absolute; left: calc(21px + var(--s8-mb-desc-x, 0px)); top: calc(746px + var(--s8-mb-desc-y, 0px)); width: calc(312px + var(--s8-mb-desc-w, 0px)); font-family: "Noto Serif TC", serif; font-size: 14px; font-weight: 500; line-height: 1.6; color: #232323; letter-spacing: 0.42px; text-align: justify; z-index: 10; }
@@ -6935,8 +6931,6 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
 
 /* design-fonts.css?v=20261014-1 */
 
-@font-face{font-family:'Swei Spring CJK TC';src:url('assets/fonts/swei-spring-tc-medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:'Swei Spring CJK TC';src:url('assets/fonts/swei-spring-tc-semibold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:'Playfair Display';src:url('assets/fonts/playfair-display.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Big Caslon CC';src:local('Big Caslon CC');font-weight:400;font-style:normal;font-display:swap}
 .fp-tablet .s1-title-cn,.fp-tablet .s1-circle-title,.fp-tablet .s2p1-dt-container .title-cn,.fp-tablet .s5-d-title-cn,.fp-tablet .wf-sec8-category-title,.fp-tablet .s4-header-title,.fp-tablet .wf-sec7-main-title{font-family:var(--font-display-cn)!important;font-weight:600!important;line-height:1.8!important}
@@ -7335,3 +7329,16 @@ body{padding-top:0!important}#fp-webflow-mount{padding-top:var(--site-header-hei
 #fp-loading-curtain .fp-curtain-percent{position:absolute;bottom:2%;left:5%;color:#fff;font:400 10vw/1.2 Arial,sans-serif}
 @media(prefers-reduced-motion:reduce){#fp-loading-curtain .fp-curtain-bar{transition:none}}
 
+
+/* Show the first section's heading and introduction at their final positions. */
+#fp-master-root .fp-sec1-wrapper .s1-header-box {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+#fp-master-root .fp-sec1-wrapper .s1-desc-paragraph {
+  opacity: 1 !important;
+  transform: translateX(-50%) !important;
+  transition: none !important;
+}
