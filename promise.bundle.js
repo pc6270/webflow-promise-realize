@@ -358,7 +358,10 @@ try{Typekit.load();}catch(error){}
     var tm = null;
     function soon() { clearTimeout(tm); tm = setTimeout(()=>window.fpLinesUpdate(), 30); }
     document.addEventListener('fp:webflow-ready',()=>window.fpLinesUpdate());
-    window.addEventListener('fp:webflow-ready',()=>window.fpLinesUpdate());
+    window.addEventListener('fp:webflow-ready',event=>{
+      if(innerWidth<768&&event.target===document)return;
+      window.fpLinesUpdate();
+    });
     window.addEventListener('resize', soon);
     var r = document.getElementById('fp-master-root');
     // Runtime configuration explicitly refreshes geometry. Optical CSS variables
@@ -2332,7 +2335,8 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
   arc.setAttribute('pathLength',1);root.style.removeProperty('--mobile-s7-offset');
   // Limit the first text row to the curved boundary, including a 14px gutter.
   const desc=document.getElementById('sec6-m-desc');const number=k=>parseFloat(cs.getPropertyValue('--s6-mb-'+k))||0;desc.style.left=(96+number('desc-x'))+'px';desc.style.top=(412+number('desc-y'))+'px';const manualWidth=number('desc-w');desc.style.width=(manualWidth>0?manualWidth:275)+'px';const dr=desc.getBoundingClientRect();let boundary=Infinity;
-  for(let i=0;i<=320;i++){const p=arc.getPointAtLength(arc.getTotalLength()*i/320).matrixTransform(arc.getScreenCTM());if(p.y>=dr.top+7*scale&&p.y<=dr.bottom)boundary=Math.min(boundary,p.x);}
+  const arcLength=arc.getTotalLength(),arcMatrix=arc.getScreenCTM();
+  for(let i=0;i<=320;i++){const p=arc.getPointAtLength(arcLength*i/320).matrixTransform(arcMatrix);if(p.y>=dr.top+7*scale&&p.y<=dr.bottom)boundary=Math.min(boundary,p.x);}
   if(!manualWidth&&Number.isFinite(boundary))desc.style.width=Math.max(120,Math.min(275,(boundary-dr.left)/scale-14))+'px';
   widenFilters();
   // The original filter primitives clip the horizontal tail of the top curve.
@@ -2374,8 +2378,16 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
   paint.setAttribute('d',`M ${startX} ${startY} C ${startX} ${startY+59.6} ${midX-(midX-startX)*k} ${startY+108} ${midX} ${startY+108} C ${midX+(rightX-midX)*k} ${startY+108} ${rightX} ${topBottom-59.1} ${rightX} ${topBottom} V ${seatY-radius} C ${rightX} ${seatY-radius+radius*k} ${bottomX+radius*k} ${seatY} ${bottomX} ${seatY} H ${edgeX}`);
   root.dataset.mobileSalesGeometry='viewport-anchors';
  }
- let pending=false;function soon(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}}
- window.fpMobileConnectionsUpdate=update;
+ let pending=null;
+ function flushConnections(){
+  if(pending!==null)cancelAnimationFrame(pending);
+  pending=null;
+  update();
+ }
+ function soon(){
+  if(pending===null)pending=requestAnimationFrame(flushConnections);
+ }
+ window.fpMobileConnectionsUpdate=flushConnections;
  window.addEventListener('resize',soon);window.addEventListener('fp:webflow-ready',soon);window.addEventListener('pageshow',soon);window.addEventListener('orientationchange',soon);document.fonts.ready.then(soon);
  root.addEventListener('fp:webflow-ready',event=>{if(event.target.tagName==='IMG')soon();},true);
  new MutationObserver(soon).observe(document.getElementById('sec6-m-num'),{childList:true,characterData:true,subtree:true});
