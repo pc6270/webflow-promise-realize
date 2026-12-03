@@ -2453,7 +2453,7 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
   actorParts.forEach(el=>el.style.setProperty('opacity','0','important'));
   const linePath=parts.find(part=>part.line)?.path;
   let revealedAt=null;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=reducePromiseAnimations();
   const displayedLength=p=>{const m=p.getScreenCTM();return p.getTotalLength()*Math.hypot(m.a,m.b);};
   const arcPart=parts.find(p=>!p.line),arcDuration=Math.max(120,displayedLength(arcPart.path)),lineDuration=Math.max(120,displayedLength(linePath));
   const arcDelay=180,lineDelay=arcDelay+arcDuration,total=lineDelay+lineDuration;
@@ -2478,6 +2478,42 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
    }
   }
   requestAnimationFrame(frame);
+ }
+ let mobileSeatEntranceStarted = false;
+ function prepareMobileSeatEntrance() {
+  if (mobileSeatEntranceStarted || reducePromiseAnimations()) return;
+  const root = document.getElementById('wf-sec6-root');
+  const track = root.querySelector('.mobile-s6-track');
+  if (!track || !('IntersectionObserver' in window)) return;
+
+  mobileSeatEntranceStarted = true;
+  const actors = ['sec6-m-asset-tag', 'sec6-m-flashlight']
+    .map(id => document.getElementById(id)).filter(Boolean);
+  const dot = root.querySelector('.mobile-s6-node-dot');
+  const fade = [...actors, dot].filter(Boolean);
+  track.style.clipPath = 'inset(0 100% 0 0)';
+  fade.forEach(element => element.style.setProperty('opacity', '0', 'important'));
+
+  const observer = new IntersectionObserver(entries => {
+   if (!entries.some(entry => entry.isIntersecting)) return;
+   observer.disconnect();
+   let startedAt;
+   function frame(now) {
+    startedAt ??= now;
+    const elapsed = now - startedAt;
+    const lineProgress = Math.min(1, elapsed / 420);
+    const actorOpacity = Math.max(0, Math.min(1, (elapsed - 220) / 240));
+    track.style.clipPath = 'inset(0 ' + ((1 - lineProgress) * 100) + '% 0 0)';
+    fade.forEach(element => element.style.setProperty('opacity', String(actorOpacity), 'important'));
+    if (actorOpacity < 1) requestAnimationFrame(frame);
+    else {
+     track.style.removeProperty('clip-path');
+     fade.forEach(element => element.style.removeProperty('opacity'));
+    }
+   }
+   requestAnimationFrame(frame);
+  });
+  observer.observe(track);
  }
  function start(index){startedScrollY=scrollY;current=index;complete=false;const item=items[index];window.fpSequenceAuthorize(item.root.id);item.wrapper.classList.remove('fp-sequence-pending');item.wrapper.classList.add('fp-sequence-enter');
   if(item.id==='sec6'){if(innerWidth>=768)drawSeat();else{const actors=[document.getElementById('sec6-m-asset-tag'),document.getElementById('sec6-m-flashlight')],began=performance.now();function reveal(now){const opacity=Math.min(1,(now-began)/200);actors.forEach(el=>el.style.setProperty('opacity',String(opacity),'important'));if(opacity<1)requestAnimationFrame(reveal);else item.root.classList.add('s6-lower-ready');}actors.forEach(el=>el.style.setProperty('opacity','0','important'));requestAnimationFrame(reveal);}}
@@ -2507,7 +2543,7 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
   }
   if(complete&&current<items.length-1&&readyNext())start(current+1);
  },{passive:true});
- function showMobile(){if(innerWidth>=768)return;current=items.length-1;complete=true;const classes=['s1-active','s2p1-active','s2p2-active','s2p34-active','s4-active','s5-active',null,'wf-sec7-active','wf-sec8-active'];items.forEach((item,index)=>{window.fpSequenceAuthorize(item.root.id);window.fpSequenceMark(item.root.id);item.wrapper.classList.remove('fp-sequence-pending');if(classes[index])item.root.classList.add(classes[index]);});document.getElementById('wf-sec6-root').classList.add('s6-lower-ready');}
+ function showMobile(){if(innerWidth>=768)return;current=items.length-1;complete=true;const classes=['s1-active','s2p1-active','s2p2-active','s2p34-active','s4-active','s5-active',null,'wf-sec7-active','wf-sec8-active'];items.forEach((item,index)=>{window.fpSequenceAuthorize(item.root.id);window.fpSequenceMark(item.root.id);item.wrapper.classList.remove('fp-sequence-pending');if(classes[index])item.root.classList.add(classes[index]);});document.getElementById('wf-sec6-root').classList.add('s6-lower-ready');prepareMobileSeatEntrance();}
  addEventListener('resize',showMobile);
  let initialized=false;
  function init(){if(initialized)return;initialized=true;if(innerWidth<768){showMobile();return;}requestAnimationFrame(()=>requestAnimationFrame(()=>start(0)));}
