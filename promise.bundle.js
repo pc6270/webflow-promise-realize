@@ -1,5 +1,12 @@
 window.FP_BUNDLE_READY=(async()=>{
 
+// true restores the opening and card animations even with reduced motion enabled.
+// false follows the visitor's reduced-motion preference.
+const restorePromiseAnimations = true;
+const reducePromiseAnimations = () =>
+  !restorePromiseAnimations && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
 ;/* reload-start.js */
 (() => {
  if(window.fpReloadTopInstalled)return;
@@ -1203,7 +1210,7 @@ function switchS4Tab(index) {
       mobileOldLayers.forEach(el=>el.remove());mobileOldLayers=[];
       const numEl=document.getElementById('sec6-m-num'),titleEl=document.getElementById('sec6-m-title'),descEl=document.getElementById('sec6-m-desc'),imgEl=document.getElementById('sec6-m-img');
       if(!numEl||!titleEl||!descEl||!imgEl)return;
-      const elements=[imgEl,descEl,numEl,titleEl],reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const elements=[imgEl,descEl,numEl,titleEl],reduced=reducePromiseAnimations();
       for(const el of elements){
         el.getAnimations().forEach(animation=>animation.cancel());el.style.opacity='1';
         if(reduced)continue;
@@ -2999,7 +3006,7 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
 ;/* card-motion.js */
 (() => {
  const root=document.getElementById('s4-root-container');let visible=false,interacted=false,hinted=false,timer,closeTimer,hintCard;
- const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=reducePromiseAnimations;
  function cancel(){interacted=true;clearTimeout(timer);clearTimeout(closeTimer);if(hintCard){hintCard.classList.remove('fp-card-hint','active');hintCard=null;}}
  root.addEventListener('pointerdown',cancel,true);root.addEventListener('focusin',cancel,true);
  root.querySelectorAll('.s4-accordion-card').forEach(card=>card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')cancel();}));
@@ -3035,7 +3042,7 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
  const lines=i=>[...hero.querySelectorAll('.s1-line-box-'+i+' path')];
  for(let i=1;i<=3;i++)circles(i).forEach(el=>{el.classList.add('fp-wait-line');el.style.setProperty('opacity','0','important');});
  for(let i=1;i<=2;i++)lines(i).forEach(path=>{path.setAttribute('pathLength','1');path.style.setProperty('transition','none','important');path.style.setProperty('stroke-dasharray','1','important');path.style.setProperty('stroke-dashoffset','1','important');});
- function animate(duration,update,done){const began=performance.now(),reduced=innerWidth<768||matchMedia('(prefers-reduced-motion: reduce)').matches;function frame(now){const t=(reduced||hero.dataset.motionCaughtUp==='1')?1:Math.min(1,(now-began)/(innerWidth<768?duration*.75:duration));update(t);if(t<1)requestAnimationFrame(frame);else done?.();}frame(began);}
+ function animate(duration,update,done){const began=performance.now(),reduced=reducePromiseAnimations()||(!restorePromiseAnimations&&innerWidth<768);function frame(now){const t=(reduced||hero.dataset.motionCaughtUp==='1')?1:Math.min(1,(now-began)/(innerWidth<768?duration*.75:duration));update(t);if(t<1)requestAnimationFrame(frame);else done?.();}frame(began);}
  function circle(index,done){if(index===1)window.fpHeroLineProgress?.(0);const elements=circles(index);elements.forEach(el=>{el.classList.remove('fp-wait-line');el.style.setProperty('transition','none','important');});animate(360,t=>{const ease=1-Math.pow(1-t,3);elements.forEach(el=>{el.style.setProperty('opacity',String(ease),'important');el.style.setProperty('scale',String(.88+.12*ease),'important');});},done);}
  function line(index,done){const paths=lines(index),shown=paths.find(visible)||paths[0];if(!shown){done();return;}const matrix=shown.getScreenCTM(),length=shown.getTotalLength()*(matrix?Math.hypot(matrix.a,matrix.b):1);animate(Math.max(180,length),t=>{paths.forEach(path=>path.style.setProperty('stroke-dashoffset',String(1-t),'important'));if(index===1)window.fpHeroLineProgress?.(t);},done);}
  new MutationObserver(()=>{if(heroStarted||!hero.classList.contains('s1-active'))return;heroStarted=true;circle(1,()=>line(1,()=>circle(2,()=>line(2,()=>circle(3,()=>{window.fpHeroSequenceDone=true;})))));}).observe(hero,{attributes:true,attributeFilter:['class']});
@@ -3102,7 +3109,7 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
   let startedAt;
   function frame(now) {
    startedAt ??= now;
-   const progress = Math.min(1, (now - startedAt) / duration);
+   const progress = reducePromiseAnimations() ? 1 : Math.min(1, (now - startedAt) / duration);
    const eased = 1 - (1 - progress) ** 3;
    for (const box of boxes) {
     box.style.setProperty('transform', 'translateX(' + (-offset * (1 - eased)) + 'px)', 'important');
@@ -3122,7 +3129,7 @@ window.fpScreenLeft = svg => Math.floor(new DOMPoint(-2,0).matrixTransform(windo
 ;
 
 ;/* mobile-static.js */
-(() => {const saved=new Map();let queued=false;function update(){queued=false;if(innerWidth>=768){for(const [element,props]of saved)for(const [key,value,priority]of props){if(value)element.style.setProperty(key,value,priority);else element.style.removeProperty(key);}saved.clear();return;}document.querySelectorAll('#fp-master-root path').forEach(path=>{if(!saved.has(path))saved.set(path,['stroke-dashoffset','transition'].map(key=>[key,path.style.getPropertyValue(key),path.style.getPropertyPriority(key)]));path.style.setProperty('transition','none','important');path.style.setProperty('stroke-dashoffset','0','important');});}function soon(){if(!queued){queued=true;requestAnimationFrame(()=>requestAnimationFrame(update));}}addEventListener('fp:webflow-ready',soon);addEventListener('resize',soon);soon();})();
+(() => {const saved=new Map();let queued=false;function update(){queued=false;if(innerWidth>=768){for(const [element,props]of saved)for(const [key,value,priority]of props){if(value)element.style.setProperty(key,value,priority);else element.style.removeProperty(key);}saved.clear();return;}document.querySelectorAll('#fp-master-root path').forEach(path=>{if(restorePromiseAnimations&&path.closest('#s1-root-container .s1-line-box-1,#s1-root-container .s1-line-box-2'))return;if(!saved.has(path))saved.set(path,['stroke-dashoffset','transition'].map(key=>[key,path.style.getPropertyValue(key),path.style.getPropertyPriority(key)]));path.style.setProperty('transition','none','important');path.style.setProperty('stroke-dashoffset','0','important');});}function soon(){if(!queued){queued=true;requestAnimationFrame(()=>requestAnimationFrame(update));}}addEventListener('fp:webflow-ready',soon);addEventListener('resize',soon);soon();})();
 
 ;
 
